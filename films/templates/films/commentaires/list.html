@@ -1,0 +1,56 @@
+{# ================================================================ #}
+{# commentaires/list.html — Tous les commentaires du site (admin).  #}
+{# Reçu de commentaire_list() : commentaires.                       #}
+{# ================================================================ #}
+
+{% extends 'films/base.html' %}
+{% block title %}Commentaires — CinéBase{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2 class="fw-bold mb-0"><i class="bi bi-chat-dots-fill"></i> Tous les commentaires</h2>
+</div>
+
+<div class="card shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead class="table-dark">
+        <tr>
+          <th>Film</th>
+          <th>Utilisateur</th>
+          <th>Type</th>
+          <th>Note</th>
+          <th>Commentaire</th>
+          <th>Date</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in commentaires %}
+        <tr>
+          {# Lien vers la fiche du film commenté #}
+          <td><a href="{% url 'film_detail' c.film.pk %}">{{ c.film.titre }}</a></td>
+          <td>{{ c.personne.username }}</td>
+          <td>
+            <span class="badge {% if c.personne.type == 'professionnel' %}bg-warning text-dark{% else %}bg-info text-dark{% endif %}">
+              {{ c.personne.get_type_display }}
+            </span>
+          </td>
+          <td><span class="badge bg-warning text-dark">{{ c.note }}/10</span></td>
+          {# |truncatechars:60 : coupe le texte à 60 caractères et ajoute "…" #}
+          <td>{{ c.commentaire|truncatechars:60 }}</td>
+          <td><small>{{ c.date|date:"d/m/Y H:i" }}</small></td>
+          <td>
+            <a href="{% url 'commentaire_delete' c.pk %}" class="btn btn-sm btn-outline-danger">
+              <i class="bi bi-trash"></i>
+            </a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="text-muted text-center py-4">Aucun commentaire.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,90 @@
+/* ================================================================
+   CinéBase — Feuille de style personnalisée (CSS)
+   ================================================================
+   Ce fichier vient COMPLÉTER Bootstrap (chargé dans base.html).
+   On n'y met que les styles "maison", spécifiques au site.
+
+   Rappels CSS :
+     selecteur { propriete: valeur; }
+     .classe       → cible les éléments ayant class="classe"
+     element       → cible une balise HTML (body, footer...)
+     :hover        → état au survol de la souris
+     !important    → force ce style à l'emporter sur les autres
+   ================================================================ */
+
+/* Style général de la page : fond gris très clair + police moderne */
+body {
+    background-color: whitesmoke;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+}
+
+/* Bannière d'accueil : dégradé de bleus (de haut-gauche vers bas-droite) */
+.hero-banner {
+    background: linear-gradient(135deg, midnightblue 0%, navy 50%, steelblue 100%);
+    color: white;
+}
+
+/* Cartes de films : animation douce sur 0.2s */
+.film-card {
+    transition: transform 0.2s, box-shadow 0.2s;  /* anime déplacement + ombre */
+    border: none;
+}
+
+/* Effet au survol : la carte "monte" de 4px et reçoit une ombre portée */
+.film-card:hover {
+    transform: translateY(-4px);                       /* déplace vers le haut */
+    box-shadow: 0 8px 24px rgba(0,0,0,0.15) !important; /* ombre semi-transparente */
+}
+
+/* Affiche de film : hauteur fixe, image recadrée sans déformation */
+.film-poster {
+    height: 220px;
+    object-fit: cover;   /* remplit la zone en rognant si besoin (pas d'étirement) */
+}
+
+/* Bloc de remplacement quand un film n'a pas d'affiche */
+.film-poster-placeholder {
+    height: 220px;
+}
+
+/* Lien de menu actif (page courante) : doré et en gras */
+.navbar-nav .nav-link.active {
+    color: gold !important;
+    font-weight: 600;
+}
+
+/* Badges de note (jaunes Bootstrap) légèrement agrandis */
+.badge.bg-warning {
+    font-size: 0.85rem;
+}
+
+/* En-têtes de tableaux : gras, petite taille, lettres légèrement espacées */
+.table th {
+    font-weight: 600;
+    font-size: 0.875rem;
+    letter-spacing: 0.03em;
+}
+
+/* Coins arrondis pour toutes les cartes */
+.card {
+    border-radius: 10px;
+}
+
+/* Filet de séparation au-dessus du pied de page */
+footer {
+    border-top: 1px solid dimgray;
+}
+
+/* Cartes de statistiques (fiche film) : bordures colorées plus épaisses */
+.card.border-warning,
+.card.border-info,
+.card.border-success,
+.card.border-secondary {
+    border-width: 2px !important;
+}
+
+/* Zone de sélection du casting : hauteur limitée + ascenseur vertical */
+.acteurs-scroll {
+    max-height: 300px;
+    overflow-y: auto;   /* barre de défilement si trop d'acteurs */
+}

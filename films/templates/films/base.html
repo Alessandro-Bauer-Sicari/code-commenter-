@@ -1,0 +1,136 @@
+{# ================================================================ #}
+{# base.html — GABARIT PARENT commun à toutes les pages du site.    #}
+{# Les autres templates l'étendent via {% extends 'films/base.html' %} #}
+{# et remplissent les "blocks" (title, content...).                 #}
+{#                                                                  #}
+{# Syntaxe des templates Django :                                   #}
+{#   {{ variable }}   → affiche une variable transmise par la vue   #}
+{#   {% tag %}        → logique (if, for, url, block...)            #}
+{#   {# commentaire #}→ commentaire (invisible dans la page finale) #}
+{# ================================================================ #}
+
+{% load static %}  {# Active le tag {% static %} pour les fichiers CSS/JS/images #}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">  {# responsive mobile #}
+    {# Bloc title : chaque page peut définir son propre titre d'onglet #}
+    <title>{% block title %}CinéBase{% endblock %}</title>
+    {# Bootstrap (CSS) chargé depuis un CDN : grille, boutons, cartes... #}
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+    {# Bootstrap Icons : les icônes <i class="bi ..."> #}
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    {# Notre feuille de style maison ({% static %} génère le bon chemin) #}
+    <link rel="stylesheet" href="{% static 'films/css/style.css' %}">
+</head>
+<body>
+
+{# ─── BARRE DE NAVIGATION (présente sur toutes les pages) ─────────── #}
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
+  <div class="container">
+    {# Logo/marque : lien vers l'accueil. {% url 'index' %} génère l'URL nommée 'index' #}
+    <a class="navbar-brand fw-bold fs-4" href="{% url 'index' %}">
+      <i class="bi bi-camera-reels-fill text-warning"></i> CinéBase
+    </a>
+    {# Bouton "hamburger" affiché sur mobile pour déplier le menu #}
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="nav">
+      <ul class="navbar-nav me-auto">  {# me-auto pousse ce groupe à gauche #}
+        <li class="nav-item">
+          {# La classe "active" est ajoutée si on est sur la page film_list (lien surligné) #}
+          <a class="nav-link {% if request.resolver_match.url_name == 'film_list' %}active{% endif %}" href="{% url 'film_list' %}">
+            <i class="bi bi-film"></i> Films
+          </a>
+        </li>
+        <li class="nav-item">
+          {# Ici "active" si le nom d'URL contient 'acteur' (liste, détail, form...) #}
+          <a class="nav-link {% if 'acteur' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'acteur_list' %}">
+            <i class="bi bi-people-fill"></i> Acteurs
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link {% if 'categorie' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'categorie_list' %}">
+            <i class="bi bi-tags-fill"></i> Catégories
+          </a>
+        </li>
+        {# Menu "Gestion" visible UNIQUEMENT si l'utilisateur est connecté #}
+        {% if user.is_authenticated %}
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
+            <i class="bi bi-gear-fill"></i> Gestion
+          </a>
+          <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="{% url 'personne_list' %}"><i class="bi bi-person-lines-fill"></i> Utilisateurs</a></li>
+            <li><a class="dropdown-item" href="{% url 'commentaire_list' %}"><i class="bi bi-chat-dots-fill"></i> Commentaires</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item" href="{% url 'film_import' %}"><i class="bi bi-upload"></i> Importer des films</a></li>
+          </ul>
+        </li>
+        {% endif %}
+      </ul>
+      {# Partie droite : compte utilisateur OU boutons connexion/inscription #}
+      <ul class="navbar-nav">
+        {% if user.is_authenticated %}
+        {# Connecté : affiche le pseudo + un badge coloré selon le type de compte #}
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
+            <i class="bi bi-person-circle"></i> {{ user.username }}
+            <span class="badge ms-1 {% if user.type == 'professionnel' %}bg-warning text-dark{% else %}bg-info text-dark{% endif %}">
+              {{ user.get_type_display }}  {# affiche "Professionnel" ou "Amateur" #}
+            </span>
+          </a>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li>
+              {# La déconnexion se fait via POST (plus sûr que GET) + jeton CSRF obligatoire #}
+              <form method="post" action="{% url 'logout' %}">
+                {% csrf_token %}  {# protection anti-falsification de requête #}
+                <button type="submit" class="dropdown-item text-danger">
+                  <i class="bi bi-box-arrow-right"></i> Déconnexion
+                </button>
+              </form>
+            </li>
+          </ul>
+        </li>
+        {% else %}
+        {# Non connecté : liens Connexion et Inscription #}
+        <li class="nav-item">
+          <a class="nav-link" href="{% url 'login' %}"><i class="bi bi-box-arrow-in-right"></i> Connexion</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link btn btn-warning btn-sm text-dark ms-2 px-3" href="{% url 'register' %}">
+            <i class="bi bi-person-plus"></i> Inscription
+          </a>
+        </li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+</nav>
+
+{# ─── CONTENU PRINCIPAL ───────────────────────────────────────────── #}
+<main class="container my-4">
+  {# Messages "flash" (succès, erreur...) envoyés par les vues via messages.success() etc. #}
+  {% for msg in messages %}
+  <div class="alert alert-{{ msg.tags }} alert-dismissible fade show" role="alert">
+    {{ msg }}
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>  {# croix de fermeture #}
+  </div>
+  {% endfor %}
+  {# Bloc remplacé par le contenu spécifique de chaque page enfant #}
+  {% block content %}{% endblock %}
+</main>
+
+{# ─── PIED DE PAGE ────────────────────────────────────────────────── #}
+<footer class="bg-dark text-secondary text-center py-3 mt-5">
+  <small><i class="bi bi-camera-reels"></i> CinéBase &mdash; SAÉ IUT RT &mdash; 2024</small>
+</footer>
+
+{# JavaScript de Bootstrap (menus déroulants, fermeture des alertes...) #}
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+{# Bloc optionnel pour ajouter du JS propre à une page (ex: import.html) #}
+{% block extra_js %}{% endblock %}
+</body>
+</html>

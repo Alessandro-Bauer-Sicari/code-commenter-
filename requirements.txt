@@ -1,0 +1,5 @@
+# requirements.txt — Liste des dépendances Python du projet.
+# Installer avec : pip install -r requirements.txt
+
+django>=4.2   # Framework web principal
+pillow        # Gestion des images (affiches de films, photos d'acteurs)

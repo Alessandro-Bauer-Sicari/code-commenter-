@@ -1,0 +1,100 @@
+{# ================================================================ #}
+{# films/import.html — Page d'IMPORT de films via fichier CSV.      #}
+{# Reçu de la vue film_import() : form, erreurs.                    #}
+{# ================================================================ #}
+
+{% extends 'films/base.html' %}
+{% block title %}Importer des films — CinéBase{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  {# ─── Colonne gauche : le formulaire d'upload ──────────────────── #}
+  <div class="col-md-6">
+    <div class="card shadow-sm">
+      <div class="card-header bg-dark text-white">
+        <h4 class="mb-0"><i class="bi bi-upload"></i> Importer des films (CSV)</h4>
+      </div>
+      <div class="card-body p-4">
+        {# multipart/form-data obligatoire pour envoyer un fichier #}
+        <form method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Fichier CSV</label>
+            {{ form.fichier }}
+            {% if form.fichier.errors %}
+            <div class="text-danger small">{{ form.fichier.errors|join:", " }}</div>
+            {% endif %}
+          </div>
+          <button type="submit" class="btn btn-dark">
+            <i class="bi bi-cloud-upload"></i> Importer
+          </button>
+        </form>
+
+        {# Affiche la liste des erreurs ligne par ligne renvoyée par la vue #}
+        {% if erreurs %}
+        <hr>
+        <h6 class="text-danger"><i class="bi bi-exclamation-triangle"></i> Erreurs :</h6>
+        <ul class="small text-danger">
+          {% for e in erreurs %}<li>{{ e }}</li>{% endfor %}
+        </ul>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  {# ─── Colonne droite : aide sur le format CSV attendu ──────────── #}
+  <div class="col-md-6">
+    <div class="card border-info shadow-sm">
+      <div class="card-header bg-info text-dark fw-bold">
+        <i class="bi bi-info-circle"></i> Structure du fichier CSV
+      </div>
+      <div class="card-body">
+        <p>Le fichier doit être encodé en <strong>UTF-8</strong> avec <strong>;</strong> comme séparateur.</p>
+        <h6 class="fw-bold mt-3">Colonnes attendues :</h6>
+        <table class="table table-sm table-bordered small">
+          <thead class="table-dark">
+            <tr>
+              <th>Colonne</th>
+              <th>Obligatoire</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>titre</code></td><td><i class="bi bi-check text-success"></i></td><td>Titre du film</td></tr>
+            <tr><td><code>annee_sortie</code></td><td>Non</td><td>Année (ex: 2010)</td></tr>
+            <tr><td><code>realisateur</code></td><td>Non</td><td>Nom du réalisateur</td></tr>
+            <tr><td><code>categorie</code></td><td>Non</td><td>Nom de la catégorie (créée si inexistante)</td></tr>
+            <tr><td><code>acteurs</code></td><td>Non</td><td>Liste d'acteurs séparés par <code>|</code> au format <code>Prénom Nom</code></td></tr>
+          </tbody>
+        </table>
+        <h6 class="fw-bold mt-3">Exemple :</h6>
+        <pre class="bg-light p-2 rounded small"><code>titre;annee_sortie;realisateur;categorie;acteurs
+Inception;2010;Christopher Nolan;Science-Fiction;Leonardo DiCaprio|Joseph Gordon-Levitt
+Le Parrain;1972;Francis Ford Coppola;Drame;Marlon Brando|Al Pacino</code></pre>
+        {# Bouton qui déclenche la fonction JavaScript downloadExemple() ci-dessous #}
+        <a href="#" class="btn btn-sm btn-outline-info" id="dl-exemple" onclick="downloadExemple()">
+          <i class="bi bi-download"></i> Télécharger un exemple
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{# Bloc extra_js : injecté en bas de base.html (après le JS de Bootstrap) #}
+{% block extra_js %}
+<script>
+// Génère et télécharge un fichier CSV d'exemple, côté navigateur (sans serveur)
+function downloadExemple() {
+  // \n = saut de ligne dans le contenu CSV
+  const csv = "titre;annee_sortie;realisateur;categorie;acteurs\nInception;2010;Christopher Nolan;Science-Fiction;Leonardo DiCaprio|Joseph Gordon-Levitt\nLe Parrain;1972;Francis Ford Coppola;Drame;Marlon Brando|Al Pacino\n";
+  // Le "﻿" (BOM) force Excel à lire le fichier en UTF-8
+  const blob = new Blob(["﻿" + csv], {type: "text/csv;charset=utf-8;"});
+  const url = URL.createObjectURL(blob);   // crée une URL temporaire vers le fichier
+  const a = document.createElement("a");   // crée un lien invisible
+  a.href = url;
+  a.download = "exemple_films.csv";        // nom du fichier téléchargé
+  a.click();                               // simule un clic → déclenche le téléchargement
+}
+</script>
+{% endblock %}

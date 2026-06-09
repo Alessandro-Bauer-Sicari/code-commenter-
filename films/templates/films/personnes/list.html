@@ -1,0 +1,70 @@
+{# ================================================================ #}
+{# personnes/list.html — LISTE des utilisateurs (tableau, admin).   #}
+{# Reçu de personne_list() : personnes.                             #}
+{# ================================================================ #}
+
+{% extends 'films/base.html' %}
+{% block title %}Utilisateurs — CinéBase{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2 class="fw-bold mb-0"><i class="bi bi-person-lines-fill"></i> Utilisateurs</h2>
+  <a href="{% url 'register' %}" class="btn btn-dark">
+    <i class="bi bi-person-plus"></i> Nouvel utilisateur
+  </a>
+</div>
+
+<div class="card shadow-sm">
+  <div class="table-responsive">  {# rend le tableau scrollable horizontalement sur mobile #}
+    <table class="table table-hover mb-0">
+      <thead class="table-dark">
+        <tr>
+          <th>Pseudo</th>
+          <th>Nom</th>
+          <th>Email</th>
+          <th>Type</th>
+          <th>Admin</th>
+          <th>Commentaires</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in personnes %}
+        <tr>
+          <td class="fw-semibold">{{ p.username }}</td>
+          <td>{{ p.first_name }} {{ p.last_name }}</td>
+          <td>{{ p.email }}</td>
+          <td>
+            <span class="badge {% if p.type == 'professionnel' %}bg-warning text-dark{% else %}bg-info text-dark{% endif %}">
+              {{ p.get_type_display }}
+            </span>
+          </td>
+          <td>
+            {# Icône verte si admin (is_staff), grise sinon #}
+            {% if p.is_staff %}<i class="bi bi-check-circle-fill text-success"></i>{% else %}<i class="bi bi-x-circle text-muted"></i>{% endif %}
+          </td>
+          {# commentaire_set : tous les commentaires liés à cette personne (relation inverse) #}
+          <td>{{ p.commentaire_set.count }}</td>
+          <td>
+            <div class="d-flex gap-1">
+              <a href="{% url 'personne_update' p.pk %}" class="btn btn-sm btn-outline-secondary">
+                <i class="bi bi-pencil"></i>
+              </a>
+              {# On ne peut pas se supprimer soi-même : bouton masqué pour l'utilisateur courant #}
+              {% if p != user %}
+              <a href="{% url 'personne_delete' p.pk %}" class="btn btn-sm btn-outline-danger">
+                <i class="bi bi-trash"></i>
+              </a>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        {# colspan="7" : la cellule s'étend sur les 7 colonnes du tableau #}
+        <tr><td colspan="7" class="text-muted text-center">Aucun utilisateur.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,45 @@
+{# ================================================================ #}
+{# auth/register.html — Page d'INSCRIPTION (création de compte).    #}
+{# Reçu de la vue register() : form (InscriptionForm).              #}
+{# ================================================================ #}
+
+{% extends 'films/base.html' %}
+{% block title %}Inscription — CinéBase{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <div class="card shadow-sm">
+      <div class="card-header bg-dark text-white">
+        <h4 class="mb-0"><i class="bi bi-person-plus"></i> Créer un compte</h4>
+      </div>
+      <div class="card-body p-4">
+        <form method="post">
+          {% csrf_token %}
+          {% for field in form %}
+          <div class="mb-3">
+            {# Ajoute un astérisque rouge si le champ est obligatoire #}
+            <label class="form-label fw-semibold">{{ field.label }}{% if field.field.required %} <span class="text-danger">*</span>{% endif %}</label>
+            {{ field }}
+            {# help_text : texte d'aide (ex: règles du mot de passe) #}
+            {% if field.help_text %}
+            <div class="form-text text-muted">{{ field.help_text }}</div>
+            {% endif %}
+            {% if field.errors %}
+            <div class="text-danger small mt-1">{{ field.errors|join:", " }}</div>
+            {% endif %}
+          </div>
+          {% endfor %}
+          <button type="submit" class="btn btn-warning w-100 fw-bold">
+            <i class="bi bi-person-check"></i> Créer mon compte
+          </button>
+        </form>
+        <hr>
+        <p class="text-center mb-0">
+          Déjà un compte ? <a href="{% url 'login' %}">Se connecter</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

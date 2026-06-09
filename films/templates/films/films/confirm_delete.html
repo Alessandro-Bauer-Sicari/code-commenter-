@@ -1,0 +1,32 @@
+{# ================================================================ #}
+{# films/confirm_delete.html — Page de CONFIRMATION de suppression. #}
+{# Reçu de la vue film_delete() : objet (le film), type (libellé).  #}
+{# La suppression réelle se fait quand on valide ce formulaire POST. #}
+{# ================================================================ #}
+
+{% extends 'films/base.html' %}
+{% block title %}Supprimer {{ type }} — CinéBase{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-5">
+    <div class="card border-danger shadow-sm">
+      <div class="card-header bg-danger text-white">
+        <h4 class="mb-0"><i class="bi bi-exclamation-triangle"></i> Confirmer la suppression</h4>
+      </div>
+      <div class="card-body p-4">
+        <p>Voulez-vous vraiment supprimer <strong>{{ objet }}</strong> ?</p>
+        <p class="text-danger small">Cette action supprimera aussi tous les commentaires associés. Elle est irréversible.</p>
+        {# Formulaire POST vide : la vue détecte le POST et supprime l'objet #}
+        <form method="post">
+          {% csrf_token %}
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-danger"><i class="bi bi-trash"></i> Oui, supprimer</button>
+            <a href="{% url 'film_list' %}" class="btn btn-outline-secondary">Annuler</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
